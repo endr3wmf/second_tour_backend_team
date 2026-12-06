@@ -1,6 +1,21 @@
 package ru.nto.team
+import java.time.LocalDateTime
+import org.springframework.data.jpa.repository.JpaRepository
 
-// TODO: extend JpaRepository only after the corresponding JPA model is connected.
-// These interfaces are intentionally not active Spring Data repositories yet.
-interface StaffRepository
-interface PassRequestRepository
+interface StaffRepository : JpaRepository<Staff, Long> {
+    fun findByCode(code: String): Staff?
+}
+interface PassRequestRepository : JpaRepository<PassRequest, Long>{
+    fun findAllByHostIdOrderByValidFromAscIdAsc(hostId: Long): List<PassRequest>
+    fun findAllByHostIdAndStatusOrderByValidFromAscIdAsc(
+        hostId: Long,
+        status: RequestStatus
+    ): List<PassRequest>
+    fun existsByHostIdAndPhoneAndStatusInAndValidFromLessThanAndValidToGreaterThan(
+        hostId: Long,
+        phone: String,
+        statuses: Collection<RequestStatus>,
+        newValidTo: LocalDateTime,
+        newValidFrom: LocalDateTime
+    ): Boolean
+}
